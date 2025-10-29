@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KG1 English Olympiad Practice</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Comic Sans MS',cursive,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:10px;}
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+.login-box{background:white;padding:40px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.3);max-width:400px;width:100%;text-align:center;animation:fadeIn 0.5s;}
+.login-box h1{color:#667eea;font-size:32px;margin-bottom:10px;}
+.login-box p{color:#666;margin-bottom:30px;font-size:16px;}
+.input-group{margin-bottom:20px;}
+.input-group input{width:100%;padding:15px;border:3px solid #ddd;border-radius:10px;font-size:18px;font-family:inherit;transition:border-color 0.3s;}
+.input-group input:focus{outline:none;border-color:#667eea;}
+.login-btn{width:100%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;padding:15px;font-size:20px;border-radius:10px;cursor:pointer;font-weight:bold;transition:transform 0.3s;box-shadow:0 4px 10px rgba(0,0,0,0.2);}
+.login-btn:hover{transform:scale(1.05);}
+.container{max-width:900px;margin:0 auto;background:white;padding:20px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.2);display:none;}
+.container.show{display:block;animation:fadeIn 0.5s;}
+.header{text-align:center;margin-bottom:20px;}
+.header h1{color:#667eea;font-size:28px;margin-bottom:5px;}
+.welcome{color:#764ba2;font-size:20px;font-weight:bold;margin-bottom:10px;}
+.subtitle{color:#666;font-size:16px;margin-bottom:15px;}
+.progress{background:#e0e0e0;height:25px;border-radius:15px;margin-bottom:8px;overflow:hidden;}
+.progress-bar{background:linear-gradient(90deg,#667eea,#764ba2);height:100%;width:0%;transition:width 0.5s;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;font-size:12px;}
+.score-label{text-align:center;color:#444;margin-bottom:15px;font-size:16px;font-weight:bold;}
+.question{background:#f8f9ff;padding:20px;margin:15px 0;border-radius:15px;border-left:5px solid #667eea;box-shadow:0 4px 6px rgba(0,0,0,0.1);}
+.question-number{color:#667eea;font-weight:bold;font-size:20px;margin-bottom:10px;}
+.question-text{font-size:18px;margin-bottom:15px;color:#333;line-height:1.4;}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+.option{background:white;border:3px solid #ddd;padding:12px 20px;border-radius:10px;cursor:pointer;font-size:20px;transition:all 0.3s;min-width:80px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+.option:hover:not(.correct):not(.wrong):not(.disabled){border-color:#667eea;transform:scale(1.05);}
+.option.selected{border-color:#667eea;background:#e8eaff;}
+.option.correct{border-color:#28a745;background:#d4edda;animation:correctPulse 0.5s;}
+.option.wrong{border-color:#dc3545;background:#f8d7da;animation:shake 0.5s;}
+.option.disabled{cursor:not-allowed;opacity:0.6;}
+.items{font-size:36px;margin:15px 0;line-height:1.5;text-align:center;}
+.image-item{font-size:60px;margin:15px 0;text-align:center;}
+.nav-buttons{display:flex;gap:10px;justify-content:center;margin:20px 0;flex-wrap:wrap;}
+.btn{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;padding:12px 25px;font-size:16px;border-radius:10px;cursor:pointer;transition:all 0.3s;font-weight:bold;box-shadow:0 2px 6px rgba(0,0,0,0.2);}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,0.3);}
+.btn:disabled{background:#ccc;cursor:not-allowed;}
+.score-board{background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:25px;border-radius:15px;text-align:center;margin:15px 0;display:none;animation:slideIn 0.5s;}
+.score-board.show{display:block;}
+.answer-summary{background:#f8f9ff;padding:15px;border-radius:10px;margin-top:15px;text-align:left;max-height:300px;overflow-y:auto;}
+.summary-item{padding:6px 0;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:8px;font-size:14px;}
+.summary-item:last-child{border-bottom:none;}
+@keyframes correctPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+@keyframes slideIn{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.confetti{position:fixed;width:8px;height:8px;pointer-events:none;z-index:9999;}
+@keyframes fall{to{top:100vh;transform:rotate(360deg);}}
+@media(max-width:600px){.option{font-size:18px;min-width:70px;padding:10px 15px;}.question-text{font-size:16px;}.items{font-size:28px;}.image-item{font-size:50px;}}
+</style>
+</head>
+<body>
+<div class="login-screen" id="loginScreen">
+<div class="login-box">
+<h1>🌟 KG1 English Olympiad 🌟</h1>
+<p>Welcome! Please enter your name to start practicing</p>
+<div class="input-group">
+<input type="text" id="nameInput" placeholder="Enter your name" maxlength="30">
+</div>
+<button class="login-btn" id="startBtn">Start Practice 🚀</button>
+</div>
+</div>
+<div class="container" id="mainContainer">
+<div class="header">
+<h1>🌟 KG1 English Olympiad 🌟</h1>
+<div class="welcome" id="welcomeMsg"></div>
+<div class="subtitle">Answer all 20 questions and check your score!</div>
+</div>
+<div class="progress"><div class="progress-bar" id="progressBar">0/20</div></div>
+<div class="score-label" id="scoreLabel">Progress: 0%</div>
+<div id="questionsContainer"></div>
+<div class="nav-buttons">
+<button class="btn" id="topBtn">⬆️ Go to Top</button>
+<button class="btn" id="checkBtn">✨ Check Answers</button>
+<button class="btn" id="resetBtn" style="display:none;">🔄 New Test</button>
+<button class="btn" id="logoutBtn">👋 Logout</button>
+</div>
+<div class="score-board" id="scoreBoard"></div>
+</div>
+<script>
+const allQuestions=[
+{q:"Which letter comes first?",items:"A B C",options:["A","B","C"],answer:"A"},
+{q:"Which letter comes last?",items:"X Y Z",options:["X","Y","Z"],answer:"Z"},
+{q:"What letter is this?",items:"B",options:["A","B","C","D"],answer:"B"},
+{q:"What letter is this?",items:"D",options:["B","C","D","E"],answer:"D"},
+{q:"What letter is this?",items:"F",options:["E","F","G","H"],answer:"F"},
+{q:"Which is a vowel?",items:"",options:["A","B","C","D"],answer:"A"},
+{q:"Which is a vowel?",items:"",options:["E","F","G","H"],answer:"E"},
+{q:"Which is a vowel?",items:"",options:["I","J","K","L"],answer:"I"},
+{q:"Which is a vowel?",items:"",options:["M","N","O","P"],answer:"O"},
+{q:"Which is a vowel?",items:"",options:["T","U","V","W"],answer:"U"},
+{q:"Choose the correct spelling",items:"",options:["CAT","KAT","CET","KET"],answer:"CAT"},
+{q:"Choose the correct spelling",items:"",options:["DOG","DAG","DUG","DEG"],answer:"DOG"},
+{q:"Choose the correct spelling",items:"",options:["BAT","BET","BIT","BUT"],answer:"BAT"},
+{q:"Choose the correct spelling",items:"",options:["SUN","SON","SAN","SEN"],answer:"SUN"},
+{q:"Choose the correct spelling",items:"",options:["BED","BAD","BID","BUD"],answer:"BED"},
+{q:"What is this? 🐱",items:"",options:["CAT","DOG","BAT","RAT"],answer:"CAT"},
+{q:"What is this? 🐕",items:"",options:["CAT","DOG","PIG","COW"],answer:"DOG"},
+{q:"What is this? ☀️",items:"",options:["MOON","STAR","SUN","SKY"],answer:"SUN"},
+{q:"What is this? 🌙",items:"",options:["MOON","SUN","STAR","SKY"],answer:"MOON"},
+{q:"What is this? ⭐",items:"",options:["MOON","SUN","STAR","SKY"],answer:"STAR"},
+{q:"Complete: C_T",items:"",options:["A","E","I","O"],answer:"A"},
+{q:"Complete: D_G",items:"",options:["A","E","I","O"],answer:"O"},
+{q:"Complete: B_D",items:"",options:["A","E","I","U"],answer:"E"},
+{q:"Complete: P_N",items:"",options:["A","E","I","U"],answer:"E"},
+{q:"Complete: B_G",items:"",options:["A","E","I","U"],answer:"A"},
+{q:"Which word starts with B?",items:"",options:["CAT","BAT","HAT","MAT"],answer:"BAT"},
+{q:"Which word starts with C?",items:"",options:["CAT","BAT","HAT","RAT"],answer:"CAT"},
+{q:"Which word starts with D?",items:"",options:["CAT","BAT","DOG","PIG"],answer:"DOG"},
+{q:"Which word starts with S?",items:"",options:["MOON","SUN","STAR","SKY"],answer:"SUN"},
+{q:"Which word starts with M?",items:"",options:["SUN","MOON","STAR","SKY"],answer:"MOON"},
+{q:"Opposite of BIG",items:"",options:["SMALL","TALL","FAT","LONG"],answer:"SMALL"},
+{q:"Opposite of HOT",items:"",options:["WARM","COLD","COOL","WET"],answer:"COLD"},
+{q:"Opposite of UP",items:"",options:["DOWN","TOP","HIGH","LOW"],answer:"DOWN"},
+{q:"Opposite of YES",items:"",options:["NO","OK","HI","BYE"],answer:"NO"},
+{q:"Opposite of DAY",items:"",options:["NIGHT","DARK","MOON","STAR"],answer:"NIGHT"},
+{q:"One or Many? CAT",items:"",options:["ONE","MANY"],answer:"ONE"},
+{q:"One or Many? CATS",items:"",options:["ONE","MANY"],answer:"MANY"},
+{q:"One or Many? DOG",items:"",options:["ONE","MANY"],answer:"ONE"},
+{q:"One or Many? DOGS",items:"",options:["ONE","MANY"],answer:"MANY"},
+{q:"One or Many? BALL",items:"",options:["ONE","MANY"],answer:"ONE"},
+{q:"Choose 'a' or 'an': ___ CAT",items:"",options:["a","an"],answer:"a"},
+{q:"Choose 'a' or 'an': ___ DOG",items:"",options:["a","an"],answer:"a"},
+{q:"Choose 'a' or 'an': ___ APPLE",items:"",options:["a","an"],answer:"an"},
+{q:"Choose 'a' or 'an': ___ EGG",items:"",options:["a","an"],answer:"an"},
+{q:"Choose 'a' or 'an': ___ BALL",items:"",options:["a","an"],answer:"a"},
+{q:"Which rhymes with CAT?",items:"",options:["BAT","DOG","PIG","SUN"],answer:"BAT"},
+{q:"Which rhymes with DOG?",items:"",options:["CAT","LOG","PIG","BIG"],answer:"LOG"},
+{q:"Which rhymes with SUN?",items:"",options:["MOON","RUN","SKY","DAY"],answer:"RUN"},
+{q:"Which rhymes with BED?",items:"",options:["BAD","RED","BIG","BAT"],answer:"RED"},
+{q:"Which rhymes with FAN?",items:"",options:["MAN","SUN","PEN","TEN"],answer:"MAN"},
+{q:"What comes next? A B C ___",items:"",options:["D","E","F","G"],answer:"D"},
+{q:"What comes next? D E F ___",items:"",options:["F","G","H","I"],answer:"G"},
+{q:"What comes before? ___ M N",items:"",options:["K","L","M","N"],answer:"L"},
+{q:"What comes before? ___ X Y",items:"",options:["V","W","X","Y"],answer:"W"},
+{q:"What comes between? A ___ C",items:"",options:["A","B","C","D"],answer:"B"},
+{q:"How many letters in CAT?",items:"",options:["2","3","4","5"],answer:"3"},
+{q:"How many letters in DOG?",items:"",options:["2","3","4","5"],answer:"3"},
+{q:"How many letters in BED?",items:"",options:["2","3","4","5"],answer:"3"},
+{q:"How many letters in BALL?",items:"",options:["3","4","5","6"],answer:"4"},
+{q:"How many letters in SUN?",items:"",options:["2","3","4","5"],answer:"3"},
+{q:"Which is an animal?",items:"",options:["CAT","BED","SUN","BAT"],answer:"CAT"},
+{q:"Which is an animal?",items:"",options:["DOG","PEN","CUP","BUS"],answer:"DOG"},
+{q:"Which is a color?",items:"",options:["RED","CAT","DOG","BED"],answer:"RED"},
+{q:"Which is a color?",items:"",options:["BLUE","SUN","PEN","CAR"],answer:"BLUE"},
+{q:"Which is a fruit?",items:"",options:["APPLE","CAT","DOG","BED"],answer:"APPLE"},
+{q:"Uppercase of 'a'",items:"",options:["A","B","C","D"],answer:"A"},
+{q:"Uppercase of 'b'",items:"",options:["A","B","C","D"],answer:"B"},
+{q:"Uppercase of 'c'",items:"",options:["A","B","C","D"],answer:"C"},
+{q:"Lowercase of 'D'",items:"",options:["a","b","c","d"],answer:"d"},
+{q:"Lowercase of 'E'",items:"",options:["c","d","e","f"],answer:"e"},
+{q:"Choose the noun: CAT",items:"",options:["NOUN","VERB"],answer:"NOUN"},
+{q:"Choose the noun: DOG",items:"",options:["NOUN","VERB"],answer:"NOUN"},
+{q:"Choose the action: RUN",items:"",options:["NOUN","VERB"],answer:"VERB"},
+{q:"Choose the action: JUMP",items:"",options:["NOUN","VERB"],answer:"VERB"},
+{q:"Choose the action: EAT",items:"",options:["NOUN","VERB"],answer:"VERB"},
+{q:"Which is correct? I ___ a boy",items:"",options:["am","is","are"],answer:"am"},
+{q:"Which is correct? He ___ happy",items:"",options:["am","is","are"],answer:"is"},
+{q:"Which is correct? We ___ friends",items:"",options:["am","is","are"],answer:"are"},
+{q:"Which is correct? She ___ good",items:"",options:["am","is","are"],answer:"is"},
+{q:"Which is correct? They ___ playing",items:"",options:["am","is","are"],answer:"are"},
+{q:"Plural of CAT",items:"",options:["CAT","CATS","CATES"],answer:"CATS"},
+{q:"Plural of DOG",items:"",options:["DOG","DOGS","DOGES"],answer:"DOGS"},
+{q:"Plural of BED",items:"",options:["BED","BEDS","BEDES"],answer:"BEDS"},
+{q:"Plural of BALL",items:"",options:["BALL","BALLS","BALLES"],answer:"BALLS"},
+{q:"Plural of PEN",items:"",options:["PEN","PENS","PENES"],answer:"PENS"},
+{q:"Which is a question?",items:"",options:["I am happy.","How are you?","She is good."],answer:"How are you?"},
+{q:"Which needs a capital letter?",items:"",options:["apple","cat","Tom"],answer:"Tom"},
+{q:"Which needs a capital letter?",items:"",options:["dog","Sara","sun"],answer:"Sara"},
+{q:"What ends a sentence?",items:"",options:[".","?","!","All"],answer:"All"},
+{q:"Which is polite?",items:"",options:["PLEASE","GIVE","TAKE"],answer:"PLEASE"},
+{q:"Which means the same as BIG?",items:"",options:["LARGE","SMALL","TINY"],answer:"LARGE"},
+{q:"Which means the same as HAPPY?",items:"",options:["SAD","GLAD","MAD"],answer:"GLAD"},
+{q:"Which means the same as LITTLE?",items:"",options:["BIG","SMALL","TALL"],answer:"SMALL"},
+{q:"Which is odd one out?",items:"CAT DOG SUN",options:["CAT","DOG","SUN"],answer:"SUN"},
+{q:"Which is odd one out?",items:"RED BLUE CAR",options:["RED","BLUE","CAR"],answer:"CAR"},
+{q:"Which is odd one out?",items:"APPLE BED ORANGE",options:["APPLE","BED","ORANGE"],answer:"BED"},
+{q:"Baby of CAT",items:"",options:["KITTEN","PUPPY","CALF"],answer:"KITTEN"},
+{q:"Baby of DOG",items:"",options:["KITTEN","PUPPY","CALF"],answer:"PUPPY"},
+{q:"Baby of COW",items:"",options:["KITTEN","PUPPY","CALF"],answer:"CALF"}
+];
+
+let userName='';
+let userAnswers={};
+let score=0;
+let isChecked=false;
+let selectedQuestions=[];
+
+document.getElementById('startBtn').addEventListener('click',startQuiz);
+document.getElementById('topBtn').addEventListener('click',scrollToTop);
+document.getElementById('checkBtn').addEventListener('click',checkAllAnswers);
+document.getElementById('resetBtn').addEventListener('click',resetQuiz);
+document.getElementById('logoutBtn').addEventListener('click',logout);
+document.getElementById('nameInput').addEventListener('keypress',function(e){
+if(e.key==='Enter')startQuiz();
+});
+
+function startQuiz(){
+const name=document.getElementById('nameInput').value.trim();
+if(!name){
+alert('Please enter your name! 📝');
+return;
+}
+userName=name;
+document.getElementById('loginScreen').style.display='none';
+document.getElementById('mainContainer').classList.add('show');
+document.getElementById('welcomeMsg').textContent=`Welcome, ${userName}! 🎉`;
+selectRandomQuestions();
+renderQuestions();
+}
+
+function selectRandomQuestions(){
+const shuffled=[...allQuestions].sort(()=>Math.random()-0.5);
+selectedQuestions=shuffled.slice(0,20);
+}
+
+function renderQuestions(){
+const container=document.getElementById('questionsContainer');
+container.innerHTML='';
+selectedQuestions.forEach((q,index)=>{
+const qNum=index+1;
+const div=document.createElement('div');
+div.className='question';
+div.id=`question${qNum}`;
+let optionsHTML='';
+q.options.forEach(opt=>{
+optionsHTML+=`<div class="option" data-qnum="${qNum}" data-answer="${opt}">${opt}</div>`;
+});
+const itemClass=q.items.includes('🐱')||q.items.includes('🐕')||q.items.includes('☀️')||q.items.includes('🌙')||q.items.includes('⭐')?'image-item':'items';
+div.innerHTML=`<div class="question-number">Question ${qNum}</div><div class="question-text">${q.q}</div>${q.items?'<div class="'+itemClass+'">'+q.items+'</div>':''}<div class="options">${optionsHTML}</div>`;
+container.appendChild(div);
+});
+document.querySelectorAll('.option').forEach(opt=>{
+opt.addEventListener('click',function(){
+if(!isChecked)selectAnswer(this);
+});
+});
+updateProgress();
+}
+
+function selectAnswer(el){
+const qNum=el.getAttribute('data-qnum');
+const answer=el.getAttribute('data-answer');
+userAnswers[qNum]=answer;
+const parent=el.parentElement;
+Array.from(parent.children).forEach(sib=>sib.classList.remove('selected'));
+el.classList.add('selected');
+updateProgress();
+}
+
+function updateProgress(){
+const answered=Object.keys(userAnswers).length;
+const perc=(answered/20)*100;
+document.getElementById('progressBar').style.width=perc+'%';
+document.getElementById('progressBar').textContent=`${answered}/20`;
+document.getElementById('scoreLabel').textContent=`Progress: ${perc.toFixed(0)}% (${answered} of 20 answered)`;
+}
+
+function checkAllAnswers(){
+if(Object.keys(userAnswers).length<20){
+alert(`${userName}, please answer all questions first! 📝\nYou have answered ${Object.keys(userAnswers).length} out of 20 questions.`);
+return;
+}
+isChecked=true;
+score=0;
+selectedQuestions.forEach((q,index)=>{
+const qNum=index+1;
+const opts=document.querySelectorAll(`#question${qNum} .option`);
+opts.forEach(opt=>{
+opt.classList.remove('selected');
+opt.classList.add('disabled');
+const optAnswer=opt.getAttribute('data-answer');
+if(optAnswer===q.answer)opt.classList.add('correct');
+if(optAnswer===userAnswers[qNum]&&userAnswers[qNum]!==q.answer)opt.classList.add('wrong');
+});
+if(userAnswers[qNum]===q.answer)score++;
+});
+showScore();
+document.getElementById('checkBtn').style.display='none';
+document.getElementById('resetBtn').style.display='inline-block';
+if(score>=16)createConfetti();
+}
+
+function showScore(){
+const sb=document.getElementById('scoreBoard');
+const perc=(score/20)*100;
+let emoji='',msg='',rank='';
+if(perc>=90){emoji='🏆🥇';msg=`Outstanding, ${userName}! Gold Rank!`;rank='Gold 🥇';}
+else if(perc>=75){emoji='🎉🥈';msg=`Great Job, ${userName}! Silver Rank!`;rank='Silver 🥈';}
+else if(perc>=60){emoji='👍🥉';msg=`Good Work, ${userName}! Bronze Rank!`;rank='Bronze 🥉';}
+else{emoji='💪📚';msg=`Keep Practicing, ${userName}!`;rank='Participant';}
+
+let summaryHTML='<div class="answer-summary"><h3 style="margin-top:0;color:#667eea;">Answer Summary for '+userName+':</h3>';
+selectedQuestions.forEach((q,i)=>{
+const qNum=i+1;
+const isCorrect=userAnswers[qNum]===q.answer;
+summaryHTML+=`<div class="summary-item">
+<span style="font-size:20px;">${isCorrect?'✅':'❌'}</span>
+<span>Q${qNum}: ${isCorrect?'Correct':'Wrong'} (Answer: ${q.answer})</span>
+</div>`;
+});
+summaryHTML+='</div>';
+
+sb.innerHTML=`<div style="font-size:60px;margin-bottom:15px;">${emoji}</div>
+<div style="font-size:36px;margin-bottom:10px;">Score: ${score}/20</div>
+<div style="font-size:24px;margin-bottom:10px;">${perc.toFixed(0)}%</div>
+<div style="font-size:28px;margin-bottom:10px;">Rank: ${rank}</div>
+<div style="font-size:20px;margin-bottom:20px;">${msg}</div>
+${summaryHTML}`;
+sb.classList.add('show');
+scrollToTop();
+}
+
+function resetQuiz(){
+userAnswers={};
+score=0;
+isChecked=false;
+document.getElementById('scoreBoard').classList.remove('show');
+document.getElementById('checkBtn').style.display='inline-block';
+document.getElementById('resetBtn').style.display='none';
+selectRandomQuestions();
+renderQuestions();
+scrollToTop();
+}
+
+function logout(){
+userName='';
+userAnswers={};
+score=0;
+isChecked=false;
+document.getElementById('mainContainer').classList.remove('show');
+document.getElementById('loginScreen').style.display='flex';
+document.getElementById('nameInput').value='';
+document.getElementById('scoreBoard').classList.remove('show');
+document.getElementById('checkBtn').style.display='inline-block';
+document.getElementById('resetBtn').style.display='none';
+}
+
+function createConfetti(){
+const colors=['#667eea','#764ba2','#ffd700','#ff69b4','#00ff00','#ff6347'];
+for(let i=0;i<50;i++){
+setTimeout(()=>{
+const confetti=document.createElement('div');
+confetti.className='confetti';
+confetti.style.left=Math.random()*100+'%';
+confetti.style.top='-10px';
+confetti.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+confetti.style.animation=`fall ${2+Math.random()*3}s linear`;
+document.body.appendChild(confetti);
+setTimeout(()=>confetti.remove(),5000);
+},i*30);
+}
+}
+
+function scrollToTop(){
+window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
